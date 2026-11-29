@@ -1,17 +1,16 @@
 # iot-repo-2
 IoT 프로젝트 2조 저장소. SmartMart
-# SmartMart
+# 🛒 SmartMart
 
-무인매장 주문 · 결제 · 배송 자동화 시스템
+**주문 · 결제부터 자동 출고 · 픽업 · CCTV 관제까지, ESP32로 만든 무인매장 자동화 시스템**
 
-<!-- 배너 이미지가 있으면 여기에 -->
-<!-- ![배너](./assets/images/banner.png) -->
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![ESP32](https://img.shields.io/badge/ESP32-E7352C?logo=espressif&logoColor=white)
+![PyQt6](https://img.shields.io/badge/PyQt6-41CD52?logo=qt&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![TCP/UDP/Serial](https://img.shields.io/badge/TCP_·_UDP_·_Serial-555555)
 
-<!-- 발표자료 / 데모 영상 뱃지 (링크는 실제 업로드 위치로 교체) -->
-<!--
-[![발표자료](https://img.shields.io/badge/PRESENTATION-GoogleSlides-yellow?style=for-the-badge&logo=google-slides&logoColor=white)](여기에_발표자료_링크)
-[![시스템 구동 영상](https://img.shields.io/badge/DEMO-YouTube-red?style=for-the-badge&logo=youtube&logoColor=white)](여기에_데모영상_링크)
--->
+![상품 출고 시연](./assets/상품출고.gif)
 
 # 📚 목차
 
@@ -24,7 +23,7 @@ IoT 프로젝트 2조 저장소. SmartMart
 - [7. 시퀀스 다이어그램](#7-시퀀스-다이어그램)
 - [8. 기술적 문제 및 해결](#8-기술적-문제-및-해결)
 - [9. 구현 제약 및 확장 가능성](#9-구현-제약-및-확장-가능성)
-- [10. 팀 구성](#10-팀-구성)
+- [10. 실행 방법](#10-실행-방법)
 
 ---
 
@@ -35,6 +34,16 @@ IoT 프로젝트 2조 저장소. SmartMart
 `SmartMart`는 고객이 키오스크(고객 GUI) 또는 모바일에서 상품을 주문·결제하면, 자동 출고 시스템이 해당 상품을 지정된 픽업존까지 이송해 전달하고, 관리자는 매장 전체를 CCTV·재고·회원 데이터로 통합 관제하는 **무인매장 자동화 시스템**입니다.
 
 단순 자판기가 아니라, 여러 품목 동시 배송·회원(RFID 카드) 관리·관리자 도구·CCTV 관제까지 갖춘 무인매장 운영 시스템의 축소 모델을 목표로 합니다.
+
+## 팀 구성
+
+| 이름 | 담당 |
+|---|---|
+| 문상민 | 시스템 총괄 및 설계 · DB 설계 · 협업 관리 (UR/SR · 아키텍처 · 시퀀스 · 인터페이스 명세 · ERD) |
+| 구본학 | 하드웨어 제작 및 보드 제어(디스펜싱/픽업 보드) |
+| 이준엽 | 서비스 로직 구현(중앙제어 · 통신) |
+| 이효석 | 하드웨어 제작 및 보드 제어(CAM보드) |
+| 홍유수 | 관리자 및 사용자 GUI · 통신 연동 |
 
 ---
 
@@ -70,35 +79,31 @@ IoT 프로젝트 2조 저장소. SmartMart
 
 ```
 iot-repo-2/
-│
-│
-├── Service/                   # 서버 (Python)
-│   └── MainService
-│   │   └── mainService.py     # 판단 전담 — 주문 상태를 메모리로 관리
-│   │
-│   ├──Network       
-│   │    ├── networkManager.py  # TCP · UDP · Serial 통신 전담
-│   │    ├── serialModule.py
-│   │    ├── TCPModule.py
-│   │    └── UDPModule.py
-│   │ 
-│   └──DB
-│       ├── dbManager.py       # MySQL 접근 전담 (기록·조회)
-│       └── schema.sql
-│
-├── Hardware/                  # ESP32 / Arduino 펌웨어(cpp)
-│   ├── dispensingBoard/       # 서보 4개 · 스텝모터 · IR센서(출고확인)
-│   ├── pickupBoard/           # IR센서 3개 · RFID 리더
-│   ├── pickupMonitoring/      # ESP32-CAM (계산대)
-│   └── dispensingMonitoring/  # ESP32-CAM (출고구)
-│
-├── UI/                        # 관리자 · 고객 GUI
-│   ├── qtNetworkManager/      # QT용 네트워크 매니저    
-│   ├── adminGui/
-│   └── customerGui/
-│
-├── assets/                    # README 첨부 이미지 · GIF
-├── .gitignore
+├── Service/                        # 서버 (Python)
+│   ├── MainService/
+│   │   └── mainService.py          # 판단 전담 — 주문 상태를 메모리로 관리
+│   ├── Network/
+│   │   ├── networkManager.py       # TCP · UDP · Serial 통신 전담
+│   │   ├── TCPModule.py
+│   │   ├── UDPModule.py
+│   │   └── serialModule.py
+│   └── DB/
+│       ├── dbManager.py            # MySQL 접근 전담 (기록·조회)
+│       └── Schema.SQL
+├── Library/
+│   └── protocol.py                 # 보드용 2글자 CMD 바이너리 프로토콜 정의
+├── Hardware/                       # ESP32 펌웨어 (.ino)
+│   ├── DispensingControlBoard/     # 서보 4개 · 스텝모터 · IR센서(출고확인)
+│   ├── PickUpControlBoard/         # IR센서 3개 · RFID 리더
+│   ├── PickUpMonitoring/           # ESP32-CAM (계산대)
+│   ├── DispensingMonitoring/       # ESP32-CAM (출고구)
+│   └── servoTest/                  # 서보 단독 시험
+├── UI/                             # 관리자 · 고객 GUI (PyQt6)
+│   ├── qtNetworkManager.py         # Qt용 네트워크 매니저
+│   ├── theme.py
+│   ├── AdminDashboard/adminQt.py
+│   └── CustomerDashboard/customerQt.py
+├── assets/                         # README 첨부 이미지 · GIF
 └── README.md
 ```
 
@@ -277,12 +282,18 @@ iot-repo-2/
 
 ---
 
-# 10. 팀 구성
+# 10. 실행 방법
 
-| 이름 | 담당 |
-|---|---|
-| 문상민 | 시스템 총괄 및 설계 · DB 설계 · 협업 관리 |
-| 구본학 | 하드웨어 제작 및 보드 제어(디스펜싱/픽업 보드) |
-| 이준엽 | 서비스 로직 구현(중앙제어 · 통신) |
-| 이효석 | 하드웨어 제작 및 보드 제어(CAM보드) |
-| 홍유수 | 관리자 및 사용자 GUI · 통신 연동 |
+```bash
+# 0) DB 스키마 (MySQL)
+mysql -u root -p < Service/DB/Schema.SQL
+
+# 1) 펌웨어: Hardware/ 아래 각 .ino를 Arduino IDE로 해당 ESP32에 업로드 (Wi-Fi · 서버 IP는 코드 상단에서 수정)
+
+# 2) 메인 서버 (픽업 보드를 USB로 연결한 PC)
+python Service/MainService/mainService.py   # 픽업 보드 시리얼 포트 기본값 /dev/ttyUSB0 (Network/networkManager.py)
+
+# 3) GUI   --host <서버 IP> --port 9000
+python UI/AdminDashboard/adminQt.py --host <서버IP>
+python UI/CustomerDashboard/customerQt.py --host <서버IP>
+```
